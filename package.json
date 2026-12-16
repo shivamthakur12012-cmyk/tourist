@@ -1,0 +1,13 @@
+{
+  "name": "indiacompanion-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IndiaCompanion - Complete Foreign Tourist Travel Management & Service Marketplace Platform",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "seed": "npm --prefix backend run seed",
+    "test:backend": "npm --prefix backend test",
+    "build:frontend": "npm --prefix frontend run build"
+  }
+}

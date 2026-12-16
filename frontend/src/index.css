@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #0B1D3A;
+  --color-navy-light: #152E56;
+  --color-warm-white: #FAF8F5;
+  --color-sand: #EFE8DC;
+  --color-sand-dark: #E2D6C3;
+  --color-gold: #C59B43;
+  --color-gold-dark: #A67E2B;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #FAF8F5;
+  color: #0B1D3A;
+}
+
+h1, h2, h3, .font-serif {
+  font-family: var(--font-serif);
+}
+
+@layer components {
+  /* Light surfaces: 1st Blue -> 2nd Black -> 3rd Red across the actual heading text width */
+  h1, h2, h3, h4 {
+    width: fit-content;
+    max-width: 100%;
+    background: linear-gradient(
+      90deg,
+      #1D4ED8 0%,
+      #1D4ED8 28%,
+      #09090B 48%,
+      #09090B 56%,
+      #DC2626 76%,
+      #DC2626 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: #1D4ED8;
+  }
+
+  .text-center h1,
+  .text-center h2,
+  .text-center h3,
+  .text-center h4 {
+    margin-inline: auto;
+  }
+
+  /* Dark surfaces (Hero, Dark Bands, Dashboards, Image Overlays, Footer) */
+  [class*="bg-[#0B1D3A]"] h1,
+  [class*="bg-[#0B1D3A]"] h2,
+  [class*="bg-[#0B1D3A]"] h3,
+  [class*="bg-[#0B1D3A]"] h4,
+  [class*="bg-[#152E56]"] h1,
+  [class*="bg-[#152E56]"] h2,
+  [class*="bg-[#152E56]"] h3,
+  [class*="bg-[#152E56]"] h4,
+  [class*="bg-red-900"] h1,
+  [class*="bg-red-900"] h2,
+  [class*="bg-red-900"] h3,
+  [class*="bg-red-900"] h4,
+  [class*="text-white"] h1,
+  [class*="text-white"] h2,
+  [class*="text-white"] h3,
+  [class*="text-white"] h4,
+  h1.text-white,
+  h2.text-white,
+  h3.text-white,
+  h4.text-white {
+    background: linear-gradient(
+      90deg,
+      #60A5FA 0%,
+      #60A5FA 28%,
+      #09090B 48%,
+      #09090B 56%,
+      #F87171 76%,
+      #F87171 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.55));
+    color: #60A5FA;
+  }
+
+  /* White cards/modals nested inside dark containers use light-surface Blue -> Black -> Red */
+  .bg-white h1,
+  .bg-white h2,
+  .bg-white h3,
+  .bg-white h4 {
+    background: linear-gradient(
+      90deg,
+      #1D4ED8 0%,
+      #1D4ED8 28%,
+      #09090B 48%,
+      #09090B 56%,
+      #DC2626 76%,
+      #DC2626 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: none;
+    color: #1D4ED8;
+  }
+
+  /* Dark image overlays & dark cards inside .bg-white sections keep dark-surface Blue -> Black -> Red */
+  .bg-white [class*="text-white"] h1,
+  .bg-white [class*="text-white"] h2,
+  .bg-white [class*="text-white"] h3,
+  .bg-white [class*="text-white"] h4,
+  .bg-white [class*="bg-[#0B1D3A]"] h1,
+  .bg-white [class*="bg-[#0B1D3A]"] h2,
+  .bg-white [class*="bg-[#0B1D3A]"] h3,
+  .bg-white [class*="bg-[#0B1D3A]"] h4 {
+    background: linear-gradient(
+      90deg,
+      #60A5FA 0%,
+      #60A5FA 28%,
+      #09090B 48%,
+      #09090B 56%,
+      #F87171 76%,
+      #F87171 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.55));
+    color: #60A5FA;
+  }
+}
