@@ -46,10 +46,18 @@ router.post(
   })
 );
 
+const OFFICIAL_AIRPORT_ORDER = ['DEL', 'BOM', 'MAA', 'BLR', 'HYD', 'COK', 'CCU', 'GOI', 'GOX'];
+
 router.get(
   '/airports',
   asyncHandler(async (_req, res) => {
-    const airports = await Airport.find({ isActive: true }).sort({ city: 1, name: 1 }).lean();
+    const airports = await Airport.find({
+      isActive: true,
+      code: { $in: OFFICIAL_AIRPORT_ORDER },
+    }).lean();
+    airports.sort(
+      (a, b) => OFFICIAL_AIRPORT_ORDER.indexOf(a.code) - OFFICIAL_AIRPORT_ORDER.indexOf(b.code)
+    );
     res.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
     res.json({ success: true, airports });
   })

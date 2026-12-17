@@ -25,7 +25,7 @@ const Invoice = require('../models/Invoice');
 const Review = require('../models/Review');
 
 async function seedDatabase({ silent = false } = {}) {
-  const log = silent ? () => {} : console.log;
+  const log = silent ? () => { } : console.log;
 
   // 1. Seed the EXACTLY 3 Official Main Services
   const officialServices = [
@@ -504,14 +504,21 @@ async function seedDatabase({ silent = false } = {}) {
     },
   ];
 
-  for (const ap of airportsData) {
-    await Airport.findOneAndUpdate({ code: ap.code }, ap, { upsert: true, new: true });
-  }
+  await Airport.deleteMany({ code: { $nin: airportsData.map((a) => a.code) } });
+  await Airport.bulkWrite(
+    airportsData.map((ap) => ({
+      updateOne: {
+        filter: { code: ap.code },
+        update: { $set: ap },
+        upsert: true,
+      },
+    }))
+  );
 
   // 4. Seed Users across all roles
   const defaultPassHash = await bcrypt.hash('Password123!', 10);
 
-  async function upsertUser({ email, fullName, role, callingCode = '+91', phone = '9811000000' }) {
+  async function upsertUser({ email, fullName, role, callingCode = '+91', phone = '9508885660' }) {
     return User.findOneAndUpdate(
       { email },
       {
@@ -529,16 +536,16 @@ async function seedDatabase({ silent = false } = {}) {
   }
 
   const superAdmin = await upsertUser({
-    email: 'superadmin@indiacompanion.com',
+    email: 'shivamthakur12012@gmail.com',
     fullName: 'Vikramaditya Rao (Super Admin)',
     role: ROLES.SUPER_ADMIN,
-    phone: '9811000001',
+    phone: '9508885660',
   });
   const adminUser = await upsertUser({
-    email: 'admin@indiacompanion.com',
+    email: 'shivamkumr.chk1234@gmail.com',
     fullName: 'Ananya Sharma (Operations Admin)',
     role: ROLES.ADMIN,
-    phone: '9811000002',
+    phone: '9508885660',
   });
   const opsUser = await upsertUser({
     email: 'ops@indiacompanion.com',
@@ -556,13 +563,13 @@ async function seedDatabase({ silent = false } = {}) {
     email: 'emergency@indiacompanion.com',
     fullName: 'Capt. Arjun Singh (Emergency Response)',
     role: ROLES.EMERGENCY_SUPPORT,
-    phone: '9811000005',
+    phone: '9508885660',
   });
   const hotelPartnerUser = await upsertUser({
     email: 'partner@tajheritage.example',
     fullName: 'Meera Kapoor (Hotel Partner)',
     role: ROLES.HOTEL_PARTNER,
-    phone: '9811000006',
+    phone: '9508885660',
   });
 
   const guideUser1 = await upsertUser({

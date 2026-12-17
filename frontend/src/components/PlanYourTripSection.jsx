@@ -371,7 +371,7 @@ export default function PlanYourTripSection({ standalone = false }) {
       : activeAccFilter.categories.includes(h.category)
   );
 
-  const visibleHotels = filteredAirportHotels.slice(0, 4);
+  const visibleHotels = filteredAirportHotels.slice(0, 10);
 
   const filteredAddons = addons.filter(
     (a) => addonCategory === 'all' || a.category === addonCategory
@@ -656,7 +656,7 @@ export default function PlanYourTripSection({ standalone = false }) {
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-1">
-                Arrival Flight / Train #
+                Arrival Flight / Train No.
               </label>
               <input
                 type="text"
@@ -723,7 +723,7 @@ export default function PlanYourTripSection({ standalone = false }) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="font-serif text-xl font-bold text-[#0B1D3A]">
-                5. Accommodation near Arrival Airport ({selectedAirportCode})
+                5. Hotels near Arrival Airport ({selectedAirportCode})
               </h3>
               <p className="text-xs text-slate-600 mt-0.5">
                 Showing verified stays near <strong>{selectedAirport.name}</strong> ordered by rating.
@@ -735,31 +735,6 @@ export default function PlanYourTripSection({ standalone = false }) {
             >
               See More Hotel Options ({airportHotels.length}) <ArrowRight className="w-3.5 h-3.5" />
             </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {ACCOMMODATIONS.map((acc) => {
-              const active = accommodationCategory === acc.title;
-              return (
-                <button
-                  type="button"
-                  key={acc.title}
-                  onClick={() => {
-                    setAccommodationCategory(acc.title);
-                    setHotelPreference(acc.pref);
-                  }}
-                  className={`p-4 rounded-2xl border text-left transition ${active
-                    ? 'bg-[#0B1D3A] text-white border-[#0B1D3A]'
-                    : 'bg-[#FAF8F5] text-[#0B1D3A] border-[#E2D6C3] hover:border-[#C59B43]'
-                    }`}
-                >
-                  <p className="font-semibold text-xs">{acc.title}</p>
-                  <p className={`text-[11px] mt-1 ${active ? 'text-slate-300' : 'text-slate-500'}`}>
-                    {acc.desc}
-                  </p>
-                </button>
-              );
-            })}
           </div>
 
           {/* Hotel Cards for Selected Arrival Airport Only */}
@@ -782,11 +757,10 @@ export default function PlanYourTripSection({ standalone = false }) {
                     type="button"
                     key={h._id}
                     onClick={() => setPreferredHotelId(selected ? '' : h._id)}
-                    className={`rounded-2xl border text-left overflow-hidden flex flex-col sm:flex-row transition ${
-                      selected
-                        ? 'border-[#0B1D3A] ring-2 ring-[#C59B43] bg-[#EFE8DC]/50 shadow-sm'
-                        : 'border-[#E2D6C3] bg-[#FAF8F5] hover:border-[#C59B43]'
-                    }`}
+                    className={`rounded-2xl border text-left overflow-hidden flex flex-col sm:flex-row transition ${selected
+                      ? 'border-[#0B1D3A] ring-2 ring-[#C59B43] bg-[#EFE8DC]/50 shadow-sm'
+                      : 'border-[#E2D6C3] bg-[#FAF8F5] hover:border-[#C59B43]'
+                      }`}
                   >
                     <div className="relative sm:w-36 h-36 sm:h-auto shrink-0 bg-[#EFE8DC]">
                       <img
@@ -833,9 +807,8 @@ export default function PlanYourTripSection({ standalone = false }) {
                           {nightlyRate ? `$${nightlyRate}/night` : 'Verified Stay'}
                         </span>
                         <span
-                          className={`font-semibold ${
-                            selected ? 'text-emerald-700' : 'text-[#C59B43]'
-                          }`}
+                          className={`font-semibold ${selected ? 'text-emerald-700' : 'text-[#C59B43]'
+                            }`}
                         >
                           {selected ? '✓ Selected' : 'Select Hotel'}
                         </span>
@@ -901,7 +874,7 @@ export default function PlanYourTripSection({ standalone = false }) {
           </div>
         </div>
 
-        {/* 7. Optional Add-on Services */}
+        {/* 7. Optional Add-on Services
         <div>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <div>
@@ -1014,12 +987,12 @@ export default function PlanYourTripSection({ standalone = false }) {
               );
             })}
           </div>
-        </div>
+        </div> */}
 
         {/* 8. Contact Details & Submit Enquiry or Open Payment Drawer */}
         <form onSubmit={handleSubmitEnquiry} className="pt-6 border-t border-[#EFE8DC] space-y-4">
           <h3 className="font-serif text-xl font-bold text-[#0B1D3A]">
-            7. Your Contact Details
+            6. Your Contact Details
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>

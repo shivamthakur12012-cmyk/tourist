@@ -43,7 +43,7 @@ describe('IndiaCompanion Platform Integration Tests', () => {
       'PREMIUM_LUXURY_EXPERIENCE',
     ]);
 
-    const adminToken = await login('admin@indiacompanion.com');
+    const adminToken = await login(seed.users.adminUser.email);
     const createRes = await request(app)
       .post('/api/services')
       .set('Authorization', `Bearer ${adminToken}`)
@@ -53,7 +53,7 @@ describe('IndiaCompanion Platform Integration Tests', () => {
 
   it('enforces RBAC permissions across tourist, admin, and super_admin', async () => {
     const touristToken = await login('elena.rossi@example.com');
-    const adminToken = await login('admin@indiacompanion.com');
+    const adminToken = await login(seed.users.adminUser.email);
 
     // Tourist blocked from admin overview
     const forbiddenRes = await request(app)
@@ -214,7 +214,7 @@ describe('IndiaCompanion Platform Integration Tests', () => {
   });
 
   it('enforces service delivery accountability, trip GPS tracking, guide visit confirmation, complaints & SOS escalation', async () => {
-    const adminToken = await login('admin@indiacompanion.com');
+    const adminToken = await login(seed.users.adminUser.email);
     const guideToken = await login('guide.aarav@indiacompanion.com');
     const driverToken = await login('driver.rajesh@indiacompanion.com');
     const touristToken = await login('elena.rossi@example.com');
@@ -305,7 +305,7 @@ describe('IndiaCompanion Platform Integration Tests', () => {
   });
 
   it('preserves historical booking prices when admin updates tariffs, supports post-booking addon upgrades, enforces employee accountability, and prevents duplicate reviews', async () => {
-    const adminToken = await login('admin@indiacompanion.com');
+    const adminToken = await login(seed.users.adminUser.email);
     const touristToken = await login('elena.rossi@example.com');
     const guideToken = await login('guide.aarav@indiacompanion.com');
     const driverToken = await login('driver.rajesh@indiacompanion.com');
@@ -469,7 +469,7 @@ describe('IndiaCompanion Platform Integration Tests', () => {
     assert.equal(enqRes.body.sheetsSync.status, 'not_configured');
     assert.equal(enqRes.body.enquiry.sheetsSyncStatus, 'not_configured');
 
-    const adminToken = await login('admin@indiacompanion.com');
+    const adminToken = await login(seed.users.adminUser.email);
     const listRes = await request(app)
       .get('/api/catalog/trip-enquiries')
       .set('Authorization', `Bearer ${adminToken}`);
@@ -496,6 +496,13 @@ describe('IndiaCompanion Platform Integration Tests', () => {
 
   it('serves all 9 airports with 10 rated hotels each sequenced #1 to #10 by rating', async () => {
     const airports = ['DEL', 'BOM', 'MAA', 'BLR', 'HYD', 'COK', 'CCU', 'GOI', 'GOX'];
+    const apRes = await request(app).get('/api/catalog/airports');
+    assert.equal(apRes.status, 200);
+    assert.deepEqual(
+      apRes.body.airports.map((a) => a.code),
+      airports
+    );
+
     for (const code of airports) {
       const res = await request(app).get(`/api/catalog/hotels?airportCode=${code}`);
       assert.equal(res.status, 200);

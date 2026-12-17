@@ -3,6 +3,7 @@ const { createApp } = require('../src/app');
 const { connectDB } = require('../src/config/db');
 const Service = require('../src/models/Service');
 const Hotel = require('../src/models/Hotel');
+const Airport = require('../src/models/Airport');
 const { seedDatabase } = require('../src/seeds/seedData');
 
 const app = createApp();
@@ -16,14 +17,17 @@ async function ensureReady() {
   if (!dbReadyPromise) {
     dbReadyPromise = (async () => {
       await connectDB();
-      const [serviceCount, airportHotelCount, legacyHotelCount, distinctHotelPhotos] = await Promise.all([
-        Service.countDocuments(),
-        Hotel.countDocuments({ airportCode: { $ne: '' }, distanceFromAirportKm: { $ne: null } }),
-        Hotel.countDocuments({ airportCode: { $in: ['', null] } }),
-        Hotel.distinct('photos'),
-      ]);
+      const [serviceCount, airportCount, airportHotelCount, legacyHotelCount, distinctHotelPhotos] =
+        await Promise.all([
+          Service.countDocuments(),
+          Airport.countDocuments(),
+          Hotel.countDocuments({ airportCode: { $ne: '' }, distanceFromAirportKm: { $ne: null } }),
+          Hotel.countDocuments({ airportCode: { $in: ['', null] } }),
+          Hotel.distinct('photos'),
+        ]);
       if (
         serviceCount === 0 ||
+        airportCount !== 9 ||
         airportHotelCount < 90 ||
         legacyHotelCount > 0 ||
         distinctHotelPhotos.length < 90
