@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { io } from 'socket.io-client';
 import api from '../api/client';
 
 const AuthContext = createContext(null);
@@ -10,13 +9,14 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [socket, setSocket] = useState(null);
 
-  const connectSocket = useCallback((token) => {
+  const connectSocket = useCallback(async (token) => {
     if (!token) return;
     const sockUrl = (import.meta.env.VITE_SOCKET_URL || '').trim();
     // Skip Socket.IO in serverless deployments unless an explicit Socket server URL is configured
     if (!sockUrl && !import.meta.env.DEV) {
       return null;
     }
+    const { io } = await import('socket.io-client');
     const s = io(sockUrl || undefined, {
       auth: { token },
       transports: ['websocket', 'polling'],

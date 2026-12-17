@@ -16,12 +16,15 @@ export function TripCartProvider({ children }) {
 
   // Catalog
   const [services, setServices] = useState([]);
+  const [servicesLoading, setServicesLoading] = useState(true);
+  const [servicesError, setServicesError] = useState('');
   const [selectedCode, setSelectedCode] = useState('COMPLETE_TOURIST_PACKAGE');
   const [addons, setAddons] = useState([]);
   const [hotels, setHotels] = useState([]);
   const [guides, setGuides] = useState([]);
   const [airports, setAirports] = useState([]);
   const [gatewayConfig, setGatewayConfig] = useState(null);
+  const [plannerActive, setPlannerActive] = useState(false);
 
   // Trip fields
   const [selectedRegions, setSelectedRegions] = useState([]);
@@ -54,23 +57,49 @@ export function TripCartProvider({ children }) {
   const [paying, setPaying] = useState(false);
   const [createdBooking, setCreatedBooking] = useState(null);
 
-  useEffect(() => {
-    Promise.all([
+  const loadBaseCatalog = useCallback(async () => {
+    setServicesLoading(true);
+    setServicesError('');
+    const [sRes, hRes, gRes] = await Promise.allSettled([
       api.get('/services'),
       api.get('/catalog/hotels'),
       api.get('/catalog/guides'),
-      api.get('/catalog/airports'),
-      api.get('/payments/gateway-config'),
-    ])
-      .then(([sRes, hRes, gRes, aRes, pRes]) => {
-        setServices(sRes.data.services || []);
-        setHotels(hRes.data.hotels || []);
-        setGuides(gRes.data.guides || []);
-        setAirports(aRes.data.airports || []);
-        setGatewayConfig(pRes.data);
-      })
-      .catch(() => {});
+    ]);
+    if (sRes.status === 'fulfilled') {
+      setServices(sRes.value.data.services || []);
+    } else {
+      setServices([]);
+      setServicesError(
+        sRes.reason?.response?.data?.message || 'Unable to load services right now. Please retry.'
+      );
+    }
+    if (hRes.status === 'fulfilled') setHotels(hRes.value.data.hotels || []);
+    if (gRes.status === 'fulfilled') setGuides(gRes.value.data.guides || []);
+    setServicesLoading(false);
   }, []);
+
+  useEffect(() => {
+    loadBaseCatalog();
+  }, [loadBaseCatalog]);
+
+  const activatePlanner = useCallback(() => {
+    setPlannerActive(true);
+  }, []);
+
+  useEffect(() => {
+    if (drawerOpen) setPlannerActive(true);
+  }, [drawerOpen]);
+
+  // Lazy-load planner-specific metadata only when planner or payment drawer is activated
+  useEffect(() => {
+    if (!plannerActive) return;
+    Promise.allSettled([api.get('/catalog/airports'), api.get('/payments/gateway-config')]).then(
+      ([aRes, pRes]) => {
+        if (aRes.status === 'fulfilled') setAirports(aRes.value.data.airports || []);
+        if (pRes.status === 'fulfilled') setGatewayConfig(pRes.value.data);
+      }
+    );
+  }, [plannerActive]);
 
   const currentService = useMemo(
     () => services.find((s) => s.code === selectedCode),
@@ -78,7 +107,7 @@ export function TripCartProvider({ children }) {
   );
 
   useEffect(() => {
-    if (!selectedCode) return;
+    if (!plannerActive || !selectedCode) return;
     api
       .get(`/services/addons/list?serviceCode=${selectedCode}`)
       .then(({ data }) => {
@@ -93,10 +122,10 @@ export function TripCartProvider({ children }) {
         });
       })
       .catch(() => {});
-  }, [selectedCode]);
+  }, [plannerActive, selectedCode]);
 
   useEffect(() => {
-    if (!selectedCode || !startingDate || !endDate) return;
+    if (!plannerActive || !selectedCode || !startingDate || !endDate) return;
     const selectedAddons = Object.entries(cart).map(([addonId, quantity]) => ({
       addonId,
       quantity,
@@ -122,7 +151,7 @@ export function TripCartProvider({ children }) {
     return () => {
       active = false;
     };
-  }, [selectedCode, startingDate, endDate, travelersCount, cart, discountCode]);
+  }, [plannerActive, selectedCode, startingDate, endDate, travelersCount, cart, discountCode]);
 
   const addToCart = useCallback((addon) => {
     setCart((prev) => ({
@@ -255,6 +284,10 @@ export function TripCartProvider({ children }) {
         drawerOpen,
         setDrawerOpen,
         services,
+        servicesLoading,
+        servicesError,
+        reloadCatalog: loadBaseCatalog,
+        activatePlanner,
         currentService,
         selectedCode,
         setSelectedCode,

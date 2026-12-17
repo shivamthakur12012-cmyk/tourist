@@ -78,6 +78,8 @@ export function GuidesDirectoryPage() {
                 <img
                   src={g.profilePhoto}
                   alt={g.name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-16 h-16 rounded-xl object-cover"
                 />
                 <div>
@@ -201,6 +203,8 @@ export function HotelsDirectoryPage() {
               <img
                 src={h.photos?.[0]}
                 alt={h.name}
+                loading="lazy"
+                decoding="async"
                 className="sm:w-52 h-48 sm:h-auto object-cover"
               />
               <div className="p-5 flex-1 flex flex-col justify-between space-y-3">

@@ -23,7 +23,10 @@ router.get(
     const filter = { code: { $in: OFFICIAL_SERVICE_LIST } };
     if (!includeInactive) filter.isActive = true;
 
-    const services = await Service.find(filter).sort({ displayOrder: 1 });
+    const services = await Service.find(filter).sort({ displayOrder: 1 }).lean();
+    if (!includeInactive) {
+      res.set('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=120');
+    }
     res.json({ success: true, services });
   })
 );
@@ -43,7 +46,10 @@ router.get(
     if (category && ADDON_CATEGORIES.includes(category)) {
       filter.category = category;
     }
-    const addons = await OptionalAddon.find(filter).sort({ category: 1, price: 1 });
+    const addons = await OptionalAddon.find(filter).sort({ category: 1, price: 1 }).lean();
+    if (includeUnavailable !== 'true') {
+      res.set('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=120');
+    }
     res.json({ success: true, addons });
   })
 );

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -26,7 +26,9 @@ import {
   X,
 } from 'lucide-react';
 import api from '../api/client';
-import PlanYourTripSection from '../components/PlanYourTripSection';
+import { useTripCart } from '../context/TripCartContext';
+
+const PlanYourTripSection = lazy(() => import('../components/PlanYourTripSection'));
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -518,12 +520,15 @@ const FAQS = [
 ];
 
 export default function HomePage() {
-  const [services, setServices] = useState([]);
-  const [guides, setGuides] = useState([]);
-  const [hotels, setHotels] = useState([]);
+  const {
+    services,
+    servicesLoading: loading,
+    servicesError,
+    reloadCatalog: loadData,
+    guides,
+    hotels,
+  } = useTripCart();
   const [reviews, setReviews] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [servicesError, setServicesError] = useState('');
   const [openFaq, setOpenFaq] = useState(0);
 
   const [heroIdx, setHeroIdx] = useState(0);
@@ -533,39 +538,45 @@ export default function HomePage() {
   const [activeStory, setActiveStory] = useState(null);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [helpDrawerOpen, setHelpDrawerOpen] = useState(false);
+  const [showPlanner, setShowPlanner] = useState(false);
+  const plannerSentinelRef = useRef(null);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setServicesError('');
-    try {
-      const [srvRes, guideRes, hotelRes, revRes] = await Promise.allSettled([
-        api.get('/services'),
-        api.get('/catalog/guides'),
-        api.get('/catalog/hotels'),
-        api.get('/catalog/reviews'),
-      ]);
-      if (srvRes.status === 'fulfilled') {
-        setServices(srvRes.value.data.services || []);
-      } else {
-        setServices([]);
-        setServicesError(
-          srvRes.reason?.response?.data?.message || 'Unable to load services right now. Please retry.'
-        );
-      }
-      if (guideRes.status === 'fulfilled') setGuides(guideRes.value.data.guides || []);
-      if (hotelRes.status === 'fulfilled') setHotels(hotelRes.value.data.hotels || []);
-      if (revRes.status === 'fulfilled') setReviews(revRes.value.data.reviews || []);
-    } catch (err) {
-      console.error('Homepage load error:', err);
-      setServicesError('Unable to load services right now. Please retry.');
-    } finally {
-      setLoading(false);
-    }
+  useEffect(() => {
+    let mounted = true;
+    api
+      .get('/catalog/reviews')
+      .then((res) => {
+        if (mounted) setReviews(res.data.reviews || []);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    if (showPlanner) return;
+    if (window.location.hash === '#plan-your-trip') {
+      setShowPlanner(true);
+      return;
+    }
+    const el = plannerSentinelRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setShowPlanner(true);
+      return;
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setShowPlanner(true);
+          obs.disconnect();
+        }
+      },
+      { rootMargin: '500px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [showPlanner]);
 
   // Auto-rotate the 3 hero images every 5 seconds
   useEffect(() => {
@@ -593,6 +604,9 @@ export default function HomePage() {
               key={slide.title}
               src={slide.image}
               alt={slide.title}
+              loading={idx === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              fetchPriority={idx === 0 ? 'high' : 'low'}
               className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${heroIdx === idx ? 'opacity-100' : 'opacity-0'
                 }`}
             />
@@ -717,6 +731,8 @@ export default function HomePage() {
                     <img
                       src={srv.images?.[0]}
                       alt={srv.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                     <div className="absolute top-3 left-3 bg-[#0B1D3A]/90 text-[#C59B43] text-[11px] font-bold px-2.5 py-0.5 rounded-full">
@@ -825,6 +841,8 @@ export default function HomePage() {
                 <img
                   src={card.image}
                   alt={card.name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0B1D3A]/90 via-[#0B1D3A]/20 to-transparent" />
@@ -867,6 +885,8 @@ export default function HomePage() {
                   <img
                     src={theme.image}
                     alt={theme.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                   />
                 </div>
@@ -905,6 +925,8 @@ export default function HomePage() {
                     <img
                       src={tour.image}
                       alt={tour.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -1167,6 +1189,8 @@ export default function HomePage() {
                 <img
                   src={m.image}
                   alt={m.caption}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0B1D3A]/90 via-transparent to-transparent" />
@@ -1216,6 +1240,8 @@ export default function HomePage() {
                     <img
                       src={story.image}
                       alt={story.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -1260,6 +1286,8 @@ export default function HomePage() {
                   <img
                     src={g.profilePhoto}
                     alt={g.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-20 h-20 rounded-full object-cover border-2 border-[#C59B43] mx-auto shadow-sm"
                   />
                   <p className="text-xs font-bold text-[#0B1D3A] mt-2">{g.name}</p>
@@ -1373,6 +1401,8 @@ export default function HomePage() {
                   <img
                     src={g.profilePhoto}
                     alt={g.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-14 h-14 rounded-xl object-cover shrink-0"
                   />
                   <div className="flex-1 min-w-0">
@@ -1416,6 +1446,8 @@ export default function HomePage() {
                   <img
                     src={h.photos?.[0]}
                     alt={h.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-14 h-14 rounded-xl object-cover shrink-0"
                   />
                   <div className="flex-1 min-w-0">
@@ -1439,8 +1471,26 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 14B. Plan Your Trip Interactive Section */}
-      <PlanYourTripSection />
+      {/* 14B. Plan Your Trip Interactive Section (Lazy-loaded near viewport) */}
+      <div ref={plannerSentinelRef}>
+        {showPlanner ? (
+          <Suspense
+            fallback={
+              <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div className="h-72 rounded-3xl bg-[#EFE8DC] animate-pulse" />
+              </div>
+            }
+          >
+            <PlanYourTripSection />
+          </Suspense>
+        ) : (
+          <div id="plan-your-trip" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="h-72 rounded-3xl bg-[#EFE8DC]/70 border border-[#E2D6C3] flex items-center justify-center text-sm text-slate-600">
+              Loading Trip Planner...
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* 15. Safety & Direct 112 Emergency Banner */}
       <section id="safety" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -1526,6 +1576,8 @@ export default function HomePage() {
               <img
                 src={activeStory.image}
                 alt={activeStory.title}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
               <button
@@ -1586,7 +1638,7 @@ export default function HomePage() {
                   key={m.caption}
                   className="rounded-2xl overflow-hidden border border-[#E2D6C3] bg-[#FAF8F5]"
                 >
-                  <img src={m.image} alt={m.caption} className="w-full h-44 object-cover" />
+                  <img src={m.image} alt={m.caption} loading="lazy" decoding="async" className="w-full h-44 object-cover" />
                   <div className="p-3">
                     <span className="text-[10px] font-bold uppercase text-[#C59B43]">
                       {m.country}

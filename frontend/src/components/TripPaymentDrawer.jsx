@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ShoppingBag,
@@ -32,7 +32,12 @@ export default function TripPaymentDrawer() {
     gatewayConfig,
     paying,
     confirmAndPay,
+    activatePlanner,
   } = useTripCart();
+
+  useEffect(() => {
+    if (drawerOpen) activatePlanner();
+  }, [drawerOpen, activatePlanner]);
 
   if (!drawerOpen) return null;
 

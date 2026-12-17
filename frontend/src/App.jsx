@@ -1,23 +1,64 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
-import { TripCartProvider } from './context/TripCartContext';
+import { TripCartProvider, useTripCart } from './context/TripCartContext';
 import Navbar from './components/Navbar';
-import TripPaymentDrawer from './components/TripPaymentDrawer';
 import Footer from './components/Footer';
-import PlanYourTripSection from './components/PlanYourTripSection';
-import HomePage from './pages/HomePage';
-import { LoginPage, RegisterPage, ForgotPasswordPage } from './pages/AuthPages';
-import { GuidesDirectoryPage, HotelsDirectoryPage } from './pages/DirectoriesPages';
-import TouristDashboardPage from './pages/TouristDashboardPage';
-import GuideDashboardPage from './pages/GuideDashboardPage';
-import DriverDashboardPage from './pages/DriverDashboardPage';
-import {
-  CustomerSupportDashboardPage,
-  EmergencySupportDashboardPage,
-} from './pages/SupportEmergencyDashboards';
-import AdminDashboardPage from './pages/AdminDashboardPage';
+
+const HomePage = lazy(() => import('./pages/HomePage'));
+const PlanYourTripSection = lazy(() => import('./components/PlanYourTripSection'));
+const TripPaymentDrawer = lazy(() => import('./components/TripPaymentDrawer'));
+const LoginPage = lazy(() =>
+  import('./pages/AuthPages').then((m) => ({ default: m.LoginPage }))
+);
+const RegisterPage = lazy(() =>
+  import('./pages/AuthPages').then((m) => ({ default: m.RegisterPage }))
+);
+const ForgotPasswordPage = lazy(() =>
+  import('./pages/AuthPages').then((m) => ({ default: m.ForgotPasswordPage }))
+);
+const GuidesDirectoryPage = lazy(() =>
+  import('./pages/DirectoriesPages').then((m) => ({ default: m.GuidesDirectoryPage }))
+);
+const HotelsDirectoryPage = lazy(() =>
+  import('./pages/DirectoriesPages').then((m) => ({ default: m.HotelsDirectoryPage }))
+);
+const TouristDashboardPage = lazy(() => import('./pages/TouristDashboardPage'));
+const GuideDashboardPage = lazy(() => import('./pages/GuideDashboardPage'));
+const DriverDashboardPage = lazy(() => import('./pages/DriverDashboardPage'));
+const CustomerSupportDashboardPage = lazy(() =>
+  import('./pages/SupportEmergencyDashboards').then((m) => ({
+    default: m.CustomerSupportDashboardPage,
+  }))
+);
+const EmergencySupportDashboardPage = lazy(() =>
+  import('./pages/SupportEmergencyDashboards').then((m) => ({
+    default: m.EmergencySupportDashboardPage,
+  }))
+);
+const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
+
+function PageLoader() {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center px-4">
+      <div className="flex items-center gap-3 text-sm font-medium text-[#0B1D3A]">
+        <span className="w-4 h-4 rounded-full border-2 border-[#C59B43] border-t-transparent animate-spin" />
+        Loading IndiaCompanion...
+      </div>
+    </div>
+  );
+}
+
+function LazyPaymentDrawer() {
+  const { drawerOpen } = useTripCart();
+  if (!drawerOpen) return null;
+  return (
+    <Suspense fallback={null}>
+      <TripPaymentDrawer />
+    </Suspense>
+  );
+}
 
 function ProtectedRoute({ allowedRoles, children }) {
   const { user, loading } = useAuth();
@@ -43,8 +84,9 @@ export default function App() {
           <BrowserRouter>
             <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#0B1D3A]">
               <Navbar />
-              <TripPaymentDrawer />
+              <LazyPaymentDrawer />
               <div className="flex-1">
+              <Suspense fallback={<PageLoader />}>
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/plan-your-trip" element={<PlanYourTripSection standalone />} />
@@ -107,6 +149,7 @@ export default function App() {
                 />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
+              </Suspense>
             </div>
               <Footer />
             </div>

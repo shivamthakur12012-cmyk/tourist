@@ -49,7 +49,8 @@ router.post(
 router.get(
   '/airports',
   asyncHandler(async (_req, res) => {
-    const airports = await Airport.find({ isActive: true }).sort({ city: 1, name: 1 });
+    const airports = await Airport.find({ isActive: true }).sort({ city: 1, name: 1 }).lean();
+    res.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
     res.json({ success: true, airports });
   })
 );
@@ -62,7 +63,10 @@ router.get(
     const filter = includeAll === 'true' ? {} : { isActive: true, partnerStatus: 'verified' };
     if (category) filter.category = category;
     if (city) filter.city = new RegExp(city, 'i');
-    const hotels = await Hotel.find(filter).sort({ category: 1, rating: -1 });
+    const hotels = await Hotel.find(filter).sort({ category: 1, rating: -1 }).lean();
+    if (includeAll !== 'true') {
+      res.set('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=120');
+    }
     res.json({ success: true, hotels });
   })
 );
@@ -106,7 +110,10 @@ router.get(
     if (destination) filter.destinations = new RegExp(destination, 'i');
     if (specialization) filter.specializations = specialization;
 
-    const guides = await Guide.find(filter).sort({ rating: -1, experienceYears: -1 });
+    const guides = await Guide.find(filter).sort({ rating: -1, experienceYears: -1 }).lean();
+    if (includeUnverified !== 'true') {
+      res.set('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=120');
+    }
     res.json({ success: true, guides });
   })
 );
@@ -245,7 +252,10 @@ router.get(
     if (targetType) filter.targetType = targetType;
     if (targetId) filter.targetId = targetId;
 
-    const reviews = await Review.find(filter).sort({ createdAt: -1 }).limit(50);
+    const reviews = await Review.find(filter).sort({ createdAt: -1 }).limit(50).lean();
+    if (includePending !== 'true') {
+      res.set('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=120');
+    }
     res.json({ success: true, reviews });
   })
 );

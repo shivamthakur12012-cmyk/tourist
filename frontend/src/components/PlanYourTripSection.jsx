@@ -203,7 +203,12 @@ export default function PlanYourTripSection({ standalone = false }) {
     updateCartQty,
     removeFromCart,
     quote,
+    activatePlanner,
   } = useTripCart();
+
+  useEffect(() => {
+    activatePlanner();
+  }, [activatePlanner]);
 
   const [addonCategory, setAddonCategory] = useState('all');
   const [contactName, setContactName] = useState(user?.fullName || '');
@@ -415,6 +420,8 @@ export default function PlanYourTripSection({ standalone = false }) {
                   <img
                     src={r.image}
                     alt={r.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0B1D3A]/90 via-[#0B1D3A]/20 to-transparent" />
@@ -761,6 +768,8 @@ export default function PlanYourTripSection({ standalone = false }) {
                     <img
                       src={addon.image}
                       alt={addon.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                     <span
