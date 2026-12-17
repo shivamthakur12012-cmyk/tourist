@@ -56,7 +56,7 @@ function signAccessToken(user) {
 function setAuthCookie(res, token) {
   res.cookie('ic_token', token, {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
     secure: env.NODE_ENV === 'production',
     maxAge: 24 * 60 * 60 * 1000,
   });

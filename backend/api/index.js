@@ -1,0 +1,42 @@
+const mongoose = require('mongoose');
+const { createApp } = require('../src/app');
+const { connectDB } = require('../src/config/db');
+const Service = require('../src/models/Service');
+const { seedDatabase } = require('../src/seeds/seedData');
+
+const app = createApp();
+
+let dbReadyPromise = null;
+
+async function ensureReady() {
+  if (mongoose.connection.readyState === 1) {
+    return;
+  }
+  if (!dbReadyPromise) {
+    dbReadyPromise = (async () => {
+      await connectDB();
+      const count = await Service.countDocuments();
+      if (count === 0) {
+        await seedDatabase({ silent: true });
+      }
+    })().catch((err) => {
+      dbReadyPromise = null;
+      throw err;
+    });
+  }
+  return dbReadyPromise;
+}
+
+module.exports = async (req, res) => {
+  try {
+    await ensureReady();
+    return app(req, res);
+  } catch (err) {
+    console.error('Serverless initialization error:', err.message);
+    return res.status(503).json({
+      success: false,
+      message:
+        'Database connection failed. Verify MONGODB_URI and MongoDB Atlas Network Access (0.0.0.0/0 for Vercel).',
+    });
+  }
+};

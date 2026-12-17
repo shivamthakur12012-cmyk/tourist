@@ -19,8 +19,26 @@ const emergencyRoutes = require('./routes/emergency.routes');
 const adminRoutes = require('./routes/admin.routes');
 const uploadsRoutes = require('./routes/uploads.routes');
 
+function buildCorsOriginChecker() {
+  const configured = String(env.CLIENT_URL || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  return (origin, callback) => {
+    if (!origin) return callback(null, true);
+    if (configured.includes(origin)) return callback(null, true);
+    // Allow Vercel preview deployments if wildcard configured or matching frontend origin
+    if (configured.some((c) => c === '*' || (c.endsWith('.vercel.app') && origin.endsWith('.vercel.app')))) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS origin not allowed: ${origin}`));
+  };
+}
+
 function createApp() {
   const app = express();
+  app.set('trust proxy', 1);
 
   app.use(
     helmet({
@@ -29,7 +47,7 @@ function createApp() {
   );
   app.use(
     cors({
-      origin: env.CLIENT_URL,
+      origin: buildCorsOriginChecker(),
       credentials: true,
     })
   );
@@ -45,6 +63,15 @@ function createApp() {
   app.use(express.urlencoded({ extended: true, limit: '2mb' }));
   app.use(mongoSanitize());
   app.use('/api', apiLimiter);
+
+  app.get('/', (_req, res) => {
+    res.json({
+      success: true,
+      service: 'IndiaCompanion API',
+      health: '/api/health',
+      timestamp: new Date().toISOString(),
+    });
+  });
 
   app.get('/api/health', (_req, res) => {
     res.json({

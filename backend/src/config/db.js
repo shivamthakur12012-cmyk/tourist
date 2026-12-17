@@ -73,7 +73,7 @@ async function connectDB(uri = env.MONGODB_URI) {
       }
     }
 
-    if (env.NODE_ENV === 'development' && process.env.DISABLE_MEMORY_FALLBACK !== 'true') {
+    if (!process.env.VERCEL && env.NODE_ENV === 'development' && process.env.DISABLE_MEMORY_FALLBACK !== 'true') {
       console.warn(
         `[DB] Could not connect to ${sanitizeUriForLog(uri)} (${firstErr.message}). Starting persistent local MongoDB on port ${LOCAL_PERSISTENT_PORT}...`
       );

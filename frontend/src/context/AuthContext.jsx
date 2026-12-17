@@ -12,8 +12,12 @@ export function AuthProvider({ children }) {
 
   const connectSocket = useCallback((token) => {
     if (!token) return;
-    const sockUrl = import.meta.env.VITE_SOCKET_URL || undefined;
-    const s = io(sockUrl, {
+    const sockUrl = (import.meta.env.VITE_SOCKET_URL || '').trim();
+    // Skip Socket.IO in serverless deployments unless an explicit Socket server URL is configured
+    if (!sockUrl && !import.meta.env.DEV) {
+      return null;
+    }
+    const s = io(sockUrl || undefined, {
       auth: { token },
       transports: ['websocket', 'polling'],
     });
