@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Star, Languages, MapPin, ShieldCheck, Building2 } from 'lucide-react';
 import api from '../api/client';
 
@@ -150,11 +150,21 @@ const FALLBACK_HOTEL_IMAGE =
   'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80';
 
 export function HotelsDirectoryPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [hotels, setHotels] = useState([]);
-  const [airportCode, setAirportCode] = useState('DEL');
+  const [airportCode, setAirportCode] = useState(
+    () => searchParams.get('airportCode') || 'DEL'
+  );
   const [category, setCategory] = useState('');
   const [city, setCity] = useState('');
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const paramCode = searchParams.get('airportCode');
+    if (paramCode !== null && paramCode !== airportCode) {
+      setAirportCode(paramCode);
+    }
+  }, [searchParams, airportCode]);
 
   useEffect(() => {
     setLoading(true);
@@ -230,6 +240,11 @@ export function HotelsDirectoryPage() {
               onClick={() => {
                 setAirportCode(ap.code);
                 setCity('');
+                if (ap.code) {
+                  setSearchParams({ airportCode: ap.code });
+                } else {
+                  setSearchParams({});
+                }
               }}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
                 active
@@ -291,6 +306,12 @@ export function HotelsDirectoryPage() {
                     <Building2 className="w-3.5 h-3.5 text-[#C59B43] shrink-0" />
                     {h.locationArea ? `${h.locationArea} • ${h.airportName || h.city}` : h.address}
                   </p>
+                  {h.distanceFromAirportKm !== null && h.distanceFromAirportKm !== undefined && (
+                    <p className="text-xs font-semibold text-[#0B1D3A] flex items-center gap-1 mt-1">
+                      <MapPin className="w-3.5 h-3.5 text-red-600 shrink-0" />
+                      {h.distanceFromAirportKm} km from {h.airportCode} Airport
+                    </p>
+                  )}
                   <div className="mt-3 space-y-1">
                     {(h.roomTypes || []).map((rt) => (
                       <div key={rt._id} className="flex justify-between text-xs text-slate-700">

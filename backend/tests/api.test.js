@@ -503,6 +503,7 @@ describe('IndiaCompanion Platform Integration Tests', () => {
       assert.equal(res.body.hotels[0].airportRank, 1);
       assert.equal(res.body.hotels[9].airportRank, 10);
       assert.ok(res.body.hotels[0].rating >= res.body.hotels[9].rating);
+      assert.ok(typeof res.body.hotels[0].distanceFromAirportKm === 'number' && res.body.hotels[0].distanceFromAirportKm > 0);
       assert.ok(res.body.hotels[0].photos?.[0]?.startsWith('https://images.openai.com/'));
     }
   });

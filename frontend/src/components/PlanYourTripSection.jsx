@@ -17,6 +17,9 @@ import {
   Trash2,
   ShoppingBag,
   ArrowBigRight,
+  MapPin,
+  Building2,
+  ArrowRight,
 } from 'lucide-react';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -99,14 +102,45 @@ const BUDGET_RANGES = [
   'More than USD 10,000',
 ];
 
+const FALLBACK_HOTEL_IMG =
+  'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80';
+
+function calcDistanceKm(lat1, lng1, lat2, lng2) {
+  if ([lat1, lng1, lat2, lng2].some((v) => typeof v !== 'number')) return null;
+  const toRad = (d) => (d * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return Number((2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(1));
+}
+
 const ACCOMMODATIONS = [
-  { title: '3 Star Deluxe', pref: 'economy', desc: 'Comfortable and well-selected hotels' },
-  { title: '4 Star Premium', pref: 'premium', desc: 'Upgraded hotels with higher comfort' },
-  { title: '5 Star Luxury', pref: 'five_star', desc: 'Luxury hotels and premium stays' },
   {
-    title: 'My Choice of Hotels',
+    title: 'All Categories',
+    pref: 'premium',
+    categories: [],
+    desc: 'All verified airport hotels ranked #1–#10',
+  },
+  {
+    title: 'Luxury',
     pref: 'luxury',
-    desc: 'I would like to suggest or select my own hotels',
+    categories: ['luxury', 'five_star'],
+    desc: 'Flagship luxury airport resorts & 5-star stays',
+  },
+  {
+    title: 'Premium',
+    pref: 'premium',
+    categories: ['premium'],
+    desc: 'Premium & upper mid-range executive hotels',
+  },
+  {
+    title: 'Mid-range & Budget',
+    pref: 'economy',
+    categories: ['economy', 'budget'],
+    desc: 'Comfortable mid-range, moderate & budget stays',
   },
 ];
 
@@ -316,6 +350,28 @@ export default function PlanYourTripSection({ standalone = false }) {
       setSubmittingEnquiry(false);
     }
   };
+
+  const selectedAirport =
+    airports.find((ap) => ap.name === arrivalPort) ||
+    airports.find((ap) => ap.code === 'DEL') ||
+    airports[0] || { code: 'DEL', name: arrivalPort, coordinates: { lat: 28.5562, lng: 77.1 } };
+
+  const selectedAirportCode = selectedAirport.code || 'DEL';
+
+  const activeAccFilter =
+    ACCOMMODATIONS.find((a) => a.title === accommodationCategory) || ACCOMMODATIONS[0];
+
+  const airportHotels = hotels
+    .filter((h) => h.airportCode === selectedAirportCode)
+    .sort((a, b) => (a.airportRank || 99) - (b.airportRank || 99) || (b.rating || 0) - (a.rating || 0));
+
+  const filteredAirportHotels = airportHotels.filter((h) =>
+    activeAccFilter.categories.length === 0
+      ? true
+      : activeAccFilter.categories.includes(h.category)
+  );
+
+  const visibleHotels = filteredAirportHotels.slice(0, 4);
 
   const filteredAddons = addons.filter(
     (a) => addonCategory === 'all' || a.category === addonCategory
@@ -585,7 +641,10 @@ export default function PlanYourTripSection({ standalone = false }) {
               </label>
               <select
                 value={arrivalPort}
-                onChange={(e) => setArrivalPort(e.target.value)}
+                onChange={(e) => {
+                  setArrivalPort(e.target.value);
+                  setPreferredHotelId('');
+                }}
                 className="w-full rounded-xl border border-[#E2D6C3] px-3 py-2.5 text-sm bg-[#FAF8F5]"
               >
                 {airports.map((ap) => (
@@ -659,11 +718,25 @@ export default function PlanYourTripSection({ standalone = false }) {
           </div>
         </div>
 
-        {/* 6. Accommodation Category & Partner Selection */}
+        {/* 6. Accommodation Category & Arrival Airport Hotels */}
         <div className="space-y-4">
-          <h3 className="font-serif text-xl font-bold text-[#0B1D3A]">
-            5. Accommodation Category &amp; Verified Resources (Hotel)
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="font-serif text-xl font-bold text-[#0B1D3A]">
+                5. Accommodation near Arrival Airport ({selectedAirportCode})
+              </h3>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Showing verified stays near <strong>{selectedAirport.name}</strong> ordered by rating.
+              </p>
+            </div>
+            <Link
+              to={`/hotels?airportCode=${encodeURIComponent(selectedAirportCode)}`}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#0B1D3A] text-[#0B1D3A] hover:bg-[#0B1D3A] hover:text-white text-xs font-semibold transition"
+            >
+              See More Hotel Options ({airportHotels.length}) <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {ACCOMMODATIONS.map((acc) => {
               const active = accommodationCategory === acc.title;
@@ -688,20 +761,122 @@ export default function PlanYourTripSection({ standalone = false }) {
               );
             })}
           </div>
+
+          {/* Hotel Cards for Selected Arrival Airport Only */}
+          {visibleHotels.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {visibleHotels.map((h) => {
+                const selected = preferredHotelId === h._id;
+                const distKm =
+                  h.distanceFromAirportKm ??
+                  calcDistanceKm(
+                    selectedAirport.coordinates?.lat,
+                    selectedAirport.coordinates?.lng,
+                    h.coordinates?.lat,
+                    h.coordinates?.lng
+                  );
+                const nightlyRate = h.roomTypes?.[0]?.pricePerNight;
+
+                return (
+                  <button
+                    type="button"
+                    key={h._id}
+                    onClick={() => setPreferredHotelId(selected ? '' : h._id)}
+                    className={`rounded-2xl border text-left overflow-hidden flex flex-col sm:flex-row transition ${
+                      selected
+                        ? 'border-[#0B1D3A] ring-2 ring-[#C59B43] bg-[#EFE8DC]/50 shadow-sm'
+                        : 'border-[#E2D6C3] bg-[#FAF8F5] hover:border-[#C59B43]'
+                    }`}
+                  >
+                    <div className="relative sm:w-36 h-36 sm:h-auto shrink-0 bg-[#EFE8DC]">
+                      <img
+                        src={h.photos?.[0] || FALLBACK_HOTEL_IMG}
+                        alt={h.name}
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = FALLBACK_HOTEL_IMG;
+                        }}
+                        className="w-full h-full object-cover"
+                      />
+                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#0B1D3A]/90 text-[#C59B43] text-[10px] font-bold">
+                        #{h.airportRank} {h.airportCode}
+                      </span>
+                    </div>
+                    <div className="p-3.5 flex-1 flex flex-col justify-between gap-2">
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-white border border-[#E2D6C3] text-[#0B1D3A]">
+                            {h.tierLabel || h.category}
+                          </span>
+                          <span className="text-xs font-bold text-[#C59B43]">
+                            ★ {Number(h.rating).toFixed(1)}
+                          </span>
+                        </div>
+                        <p className="font-serif font-bold text-sm text-[#0B1D3A] mt-1.5 leading-snug">
+                          {h.name}
+                        </p>
+                        <p className="text-[11px] text-slate-600 flex items-center gap-1 mt-1">
+                          <Building2 className="w-3 h-3 text-[#C59B43] shrink-0" />
+                          {h.locationArea || h.city}
+                        </p>
+                        {distKm !== null && (
+                          <p className="text-[11px] font-semibold text-[#0B1D3A] flex items-center gap-1 mt-1">
+                            <MapPin className="w-3 h-3 text-red-600 shrink-0" />
+                            {distKm} km from {selectedAirportCode} Airport
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex items-center justify-between pt-2 border-t border-[#E2D6C3]/70 text-xs">
+                        <span className="font-bold text-[#0B1D3A]">
+                          {nightlyRate ? `$${nightlyRate}/night` : 'Verified Stay'}
+                        </span>
+                        <span
+                          className={`font-semibold ${
+                            selected ? 'text-emerald-700' : 'text-[#C59B43]'
+                          }`}
+                        >
+                          {selected ? '✓ Selected' : 'Select Hotel'}
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E2D6C3] text-xs text-slate-600">
+              No hotels matched this tier at {selectedAirportCode}. Switch to{' '}
+              <strong>All Categories</strong> or click <strong>See More Hotel Options</strong>.
+            </div>
+          )}
+
+          {filteredAirportHotels.length > visibleHotels.length && (
+            <div className="flex justify-end">
+              <Link
+                to={`/hotels?airportCode=${encodeURIComponent(selectedAirportCode)}`}
+                className="text-xs font-bold text-[#0B1D3A] hover:text-[#C59B43] inline-flex items-center gap-1"
+              >
+                Show all {filteredAirportHotels.length} rated hotels near {selectedAirportCode} on Hotels Page →
+              </Link>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-1">
-                Verified Partner Hotel (Optional)
+                Selected Hotel near {selectedAirportCode}
               </label>
               <select
                 value={preferredHotelId}
                 onChange={(e) => setPreferredHotelId(e.target.value)}
                 className="w-full rounded-xl border border-[#E2D6C3] px-3 py-2.5 text-sm bg-[#FAF8F5]"
               >
-                <option value="">Concierge Best Match</option>
-                {hotels.map((h) => (
+                <option value="">Concierge Best Match ({selectedAirportCode})</option>
+                {airportHotels.map((h) => (
                   <option key={h._id} value={h._id}>
-                    {h.name} ({h.city})
+                    #{h.airportRank} {h.name} ({h.distanceFromAirportKm ?? '—'} km)
                   </option>
                 ))}
               </select>

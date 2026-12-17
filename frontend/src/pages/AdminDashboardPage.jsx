@@ -89,9 +89,9 @@ export default function AdminDashboardPage() {
     pickupName: 'Indira Gandhi International Airport (Terminal 3)',
     pickupLat: 28.5562,
     pickupLng: 77.1,
-    dropName: 'The Imperial Heritage New Delhi',
-    dropLat: 28.6256,
-    dropLng: 77.2185,
+    dropName: 'JW Marriott Hotel New Delhi Aerocity',
+    dropLat: 28.5529,
+    dropLng: 77.1213,
   });
 
   const loadAll = useCallback(async () => {

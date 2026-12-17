@@ -27,6 +27,7 @@ const hotelSchema = new mongoose.Schema(
     airportRank: { type: Number, default: 99, min: 1 },
     locationArea: { type: String, trim: true, default: '' },
     tierLabel: { type: String, trim: true, default: '' },
+    distanceFromAirportKm: { type: Number, default: null, min: 0 },
     destinationId: { type: mongoose.Schema.Types.ObjectId, ref: 'Destination' },
     address: { type: String, required: true },
     coordinates: {

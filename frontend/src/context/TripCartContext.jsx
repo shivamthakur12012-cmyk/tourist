@@ -37,14 +37,14 @@ export function TripCartProvider({ children }) {
   const [travelersCount, setTravelersCount] = useState(2);
   const [tripDuration, setTripDuration] = useState('Upto 5 Days');
   const [budgetPerPerson, setBudgetPerPerson] = useState('USD 2,001 to USD 5,000');
-  const [accommodationCategory, setAccommodationCategory] = useState('4 Star Premium');
+  const [accommodationCategory, setAccommodationCategory] = useState('All Categories');
   const [hotelPreference, setHotelPreference] = useState('premium');
   const [preferredHotelId, setPreferredHotelId] = useState('');
   const [preferredGuideId, setPreferredGuideId] = useState('');
   const [languagePreference, setLanguagePreference] = useState('English');
-  const [arrivalPort, setArrivalPort] = useState('Indira Gandhi International Airport (Terminal 3)');
+  const [arrivalPort, setArrivalPort] = useState('Indira Gandhi International Airport (IGI)');
   const [arrivalFlight, setArrivalFlight] = useState('');
-  const [departurePort, setDeparturePort] = useState('Indira Gandhi International Airport (Terminal 3)');
+  const [departurePort, setDeparturePort] = useState('Indira Gandhi International Airport (IGI)');
   const [specialRequirements, setSpecialRequirements] = useState('');
 
   // Cart & Quote

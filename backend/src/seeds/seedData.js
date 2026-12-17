@@ -632,70 +632,10 @@ async function seedDatabase({ silent = false } = {}) {
     { upsert: true, new: true }
   );
 
-  const hotelsData = [
-    {
-      name: 'The Imperial Heritage New Delhi',
-      category: 'five_star',
-      city: 'Delhi',
-      address: 'Janpath Lane, Connaught Place, New Delhi 110001',
-      coordinates: { lat: 28.6256, lng: 77.2185 },
-      rating: 4.9,
-      photos: ['https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80'],
-      facilities: ['Concierge', 'Airport Shuttle', 'Spa', 'Fine Dining', 'Wi-Fi'],
-      roomTypes: [
-        { name: 'Heritage King Room', pricePerNight: 320, maxOccupancy: 2, availableRooms: 8 },
-        { name: 'Royal Viceroy Suite', pricePerNight: 640, maxOccupancy: 3, availableRooms: 3 },
-      ],
-      partnerId: partner._id,
-      partnerStatus: 'verified',
-      isVerifiedAvailability: true,
-    },
-    {
-      name: 'Amarvilas Courtyard Agra',
-      category: 'luxury',
-      city: 'Agra',
-      address: 'Taj East Gate Road, Agra 282001',
-      coordinates: { lat: 27.1678, lng: 78.0493 },
-      rating: 4.8,
-      photos: ['https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80'],
-      facilities: ['Taj View Terrace', 'Pool', 'Restaurant', 'Wi-Fi'],
-      roomTypes: [
-        { name: 'Premier Taj View Room', pricePerNight: 260, maxOccupancy: 2, availableRooms: 6 },
-      ],
-      partnerId: partner._id,
-      partnerStatus: 'verified',
-      isVerifiedAvailability: true,
-    },
-    {
-      name: 'Rambagh Haveli Jaipur',
-      category: 'premium',
-      city: 'Jaipur',
-      address: 'Bhawani Singh Road, Jaipur 302005',
-      coordinates: { lat: 26.8982, lng: 75.8081 },
-      rating: 4.7,
-      photos: ['https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=900&q=80'],
-      facilities: ['Courtyard Dining', 'Cultural Evening', 'Wi-Fi'],
-      roomTypes: [{ name: 'Maharani Deluxe', pricePerNight: 165, maxOccupancy: 2, availableRooms: 10 }],
-      partnerId: partner._id,
-      partnerStatus: 'verified',
-      isVerifiedAvailability: true,
-    },
-    {
-      name: 'Haveli Residency Old Delhi',
-      category: 'economy',
-      city: 'Delhi',
-      address: 'Civil Lines, New Delhi 110054',
-      coordinates: { lat: 28.6814, lng: 77.2228 },
-      rating: 4.3,
-      photos: ['https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=80'],
-      facilities: ['Breakfast Included', '24h Desk', 'Wi-Fi'],
-      roomTypes: [{ name: 'Standard Queen', pricePerNight: 75, maxOccupancy: 2, availableRooms: 12 }],
-      partnerId: partner._id,
-      partnerStatus: 'verified',
-      isVerifiedAvailability: true,
-    },
-    ...buildAirportHotels(partner._id),
-  ];
+  // Remove legacy non-airport placeholder hotels so catalog stays cleanly organized by airport
+  await Hotel.deleteMany({ airportCode: { $in: ['', null] } });
+
+  const hotelsData = buildAirportHotels(partner._id);
   await Hotel.bulkWrite(
     hotelsData.map((h) => ({
       updateOne: {
