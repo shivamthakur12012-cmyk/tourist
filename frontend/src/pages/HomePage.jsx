@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -523,6 +523,7 @@ export default function HomePage() {
   const [hotels, setHotels] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [servicesError, setServicesError] = useState('');
   const [openFaq, setOpenFaq] = useState(0);
 
   const [heroIdx, setHeroIdx] = useState(0);
@@ -533,32 +534,38 @@ export default function HomePage() {
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [helpDrawerOpen, setHelpDrawerOpen] = useState(false);
 
-  useEffect(() => {
-    let mounted = true;
-    async function loadData() {
-      try {
-        const [srvRes, guideRes, hotelRes, revRes] = await Promise.all([
-          api.get('/services'),
-          api.get('/catalog/guides'),
-          api.get('/catalog/hotels'),
-          api.get('/catalog/reviews'),
-        ]);
-        if (!mounted) return;
-        setServices(srvRes.data.services || []);
-        setGuides(guideRes.data.guides || []);
-        setHotels(hotelRes.data.hotels || []);
-        setReviews(revRes.data.reviews || []);
-      } catch (err) {
-        console.error('Homepage load error:', err);
-      } finally {
-        if (mounted) setLoading(false);
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setServicesError('');
+    try {
+      const [srvRes, guideRes, hotelRes, revRes] = await Promise.allSettled([
+        api.get('/services'),
+        api.get('/catalog/guides'),
+        api.get('/catalog/hotels'),
+        api.get('/catalog/reviews'),
+      ]);
+      if (srvRes.status === 'fulfilled') {
+        setServices(srvRes.value.data.services || []);
+      } else {
+        setServices([]);
+        setServicesError(
+          srvRes.reason?.response?.data?.message || 'Unable to load services right now. Please retry.'
+        );
       }
+      if (guideRes.status === 'fulfilled') setGuides(guideRes.value.data.guides || []);
+      if (hotelRes.status === 'fulfilled') setHotels(hotelRes.value.data.hotels || []);
+      if (revRes.status === 'fulfilled') setReviews(revRes.value.data.reviews || []);
+    } catch (err) {
+      console.error('Homepage load error:', err);
+      setServicesError('Unable to load services right now. Please retry.');
+    } finally {
+      setLoading(false);
     }
-    loadData();
-    return () => {
-      mounted = false;
-    };
   }, []);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   // Auto-rotate the 3 hero images every 5 seconds
   useEffect(() => {
@@ -684,6 +691,19 @@ export default function HomePage() {
               {[1, 2, 3].map((i) => (
                 <div key={i} className="h-[360px] rounded-2xl bg-[#EFE8DC] animate-pulse" />
               ))}
+            </div>
+          ) : services.length === 0 ? (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center space-y-3">
+              <p className="text-sm font-semibold text-[#0B1D3A]">
+                {servicesError || 'Official services are initializing.'}
+              </p>
+              <button
+                type="button"
+                onClick={loadData}
+                className="px-4 py-2 rounded-xl bg-[#0B1D3A] text-white text-xs font-semibold hover:bg-[#152E56]"
+              >
+                Retry Loading Services
+              </button>
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
