@@ -505,6 +505,8 @@ describe('IndiaCompanion Platform Integration Tests', () => {
       assert.ok(res.body.hotels[0].rating >= res.body.hotels[9].rating);
       assert.ok(typeof res.body.hotels[0].distanceFromAirportKm === 'number' && res.body.hotels[0].distanceFromAirportKm > 0);
       assert.ok(res.body.hotels[0].photos?.[0]?.startsWith('https://images.openai.com/'));
+      const uniquePhotos = new Set(res.body.hotels.map((h) => h.photos?.[0]));
+      assert.equal(uniquePhotos.size, 10, `${code} hotels must have 10 distinct photos`);
     }
   });
 });

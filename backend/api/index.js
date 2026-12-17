@@ -16,12 +16,18 @@ async function ensureReady() {
   if (!dbReadyPromise) {
     dbReadyPromise = (async () => {
       await connectDB();
-      const [serviceCount, airportHotelCount, legacyHotelCount] = await Promise.all([
+      const [serviceCount, airportHotelCount, legacyHotelCount, distinctHotelPhotos] = await Promise.all([
         Service.countDocuments(),
         Hotel.countDocuments({ airportCode: { $ne: '' }, distanceFromAirportKm: { $ne: null } }),
         Hotel.countDocuments({ airportCode: { $in: ['', null] } }),
+        Hotel.distinct('photos'),
       ]);
-      if (serviceCount === 0 || airportHotelCount < 90 || legacyHotelCount > 0) {
+      if (
+        serviceCount === 0 ||
+        airportHotelCount < 90 ||
+        legacyHotelCount > 0 ||
+        distinctHotelPhotos.length < 90
+      ) {
         await seedDatabase({ silent: true });
       }
     })().catch((err) => {

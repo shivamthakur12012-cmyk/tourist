@@ -27,14 +27,71 @@ const TIER_FACILITIES = {
   Budget: ['Airport Access', 'Express Check-in', 'AC Rooms', 'Wi-Fi'],
 };
 
-const FALLBACK_PHOTOS = {
-  Luxury: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80',
-  Premium: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80',
-  'Upper Mid-range': 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=900&q=80',
-  'Mid-range': 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=80',
-  Moderate: 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=900&q=80',
-  Budget: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80',
-};
+const UNIQUE_HOTEL_PHOTOS = [
+  'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Forte_Hotel_Changhua_bedroom_on_13_April_2016.jpg/960px-Forte_Hotel_Changhua_bedroom_on_13_April_2016.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Antigua_Guatemala_-_Fine_Hotel_Bedroom.jpg/960px-Antigua_Guatemala_-_Fine_Hotel_Bedroom.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Bedroom%2C_Bowery_Hotel_New_York_%2815642356845%29.jpg/960px-Bedroom%2C_Bowery_Hotel_New_York_%2815642356845%29.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Canopy_bed_of_Amantaka_Suite_in_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg/960px-Canopy_bed_of_Amantaka_Suite_in_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/A_bedroom_of_the_Grand_Hotel_Campo_dei_Fiori.jpg/960px-A_bedroom_of_the_Grand_Hotel_Campo_dei_Fiori.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/2025.07.13_Interior_bedroom_Hotel_Hlybokae_02.jpg/960px-2025.07.13_Interior_bedroom_Hotel_Hlybokae_02.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/2025.07.13_Interior_bedroom_Hotel_Hlybokae_01.jpg/960px-2025.07.13_Interior_bedroom_Hotel_Hlybokae_01.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/2025.01.02_Bialystok_Hotel_Branicki_Interior_of_Bedroom_02.jpg/960px-2025.01.02_Bialystok_Hotel_Branicki_Interior_of_Bedroom_02.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/2025.01.02_Bialystok_Hotel_Branicki_Interior_of_Bedroom_03.jpg/960px-2025.01.02_Bialystok_Hotel_Branicki_Interior_of_Bedroom_03.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/2025.01.02_Bialystok_Hotel_Branicki_Interior_of_Bedroom_01.jpg/960px-2025.01.02_Bialystok_Hotel_Branicki_Interior_of_Bedroom_01.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/2025.01.02_Bialystok_Hotel_Branicki_Interior_of_Bedroom_04.jpg/960px-2025.01.02_Bialystok_Hotel_Branicki_Interior_of_Bedroom_04.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/2025.01.02_Bialystok_Hotel_Branicki_Interior_of_Bedroom_05.jpg/960px-2025.01.02_Bialystok_Hotel_Branicki_Interior_of_Bedroom_05.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Hotel_bedroom_Guoman_Tower_Hotel_2014-03-05.jpg/960px-Hotel_bedroom_Guoman_Tower_Hotel_2014-03-05.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Bed_at_Tianhe_Hotel_in_Shenzhen.jpg/960px-Bed_at_Tianhe_Hotel_in_Shenzhen.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Hotel_Room_Bed_%2840144499253%29.jpg/960px-Hotel_Room_Bed_%2840144499253%29.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Bed_in_hotel_room.jpg/960px-Bed_in_hotel_room.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Bed_in_hotel_room_2.jpg/960px-Bed_in_hotel_room_2.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Bed_in_hotel_room_3.jpg/960px-Bed_in_hotel_room_3.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Bed_in_hotel_room_4.jpg/960px-Bed_in_hotel_room_4.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Bed_in_hotel_room_5.jpg/960px-Bed_in_hotel_room_5.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Bed_in_hotel_room_6.jpg/960px-Bed_in_hotel_room_6.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Restaurant_room_of_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg/960px-Restaurant_room_of_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Bed_at_hotel_room_at_Hotel_Palace_Tallinn.jpg/960px-Bed_at_hotel_room_at_Hotel_Palace_Tallinn.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Modern_double_bed_in_a_decorated_hotel_room.jpg/960px-Modern_double_bed_in_a_decorated_hotel_room.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Lobby_hall_with_couches_and_chandelier_at_The_Fullerton_Bay_Hotel_Singapore.jpg/960px-Lobby_hall_with_couches_and_chandelier_at_The_Fullerton_Bay_Hotel_Singapore.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Lobby_hall_with_couches_at_The_Fullerton_Bay_Hotel_Singapore.jpg/960px-Lobby_hall_with_couches_at_The_Fullerton_Bay_Hotel_Singapore.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Interior_view_of_the_Wangz_hotel_lounge_with_shining_parquet_curved_ceiling_and_round_table_Singapore.jpg/960px-Interior_view_of_the_Wangz_hotel_lounge_with_shining_parquet_curved_ceiling_and_round_table_Singapore.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Interior_of_the_lobby_coffee_and_drinks_at_The_Fullerton_Bay_Hotel_Singapore.jpg/960px-Interior_of_the_lobby_coffee_and_drinks_at_The_Fullerton_Bay_Hotel_Singapore.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Good_Nature_Hotel_Kyoto_4F_lobby_lounge_20200704-001.jpg/960px-Good_Nature_Hotel_Kyoto_4F_lobby_lounge_20200704-001.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Cross_Hotel_Kyoto_1F_lobby_lounge_20210724-001.jpg/960px-Cross_Hotel_Kyoto_1F_lobby_lounge_20210724-001.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Lobby_lounge_of_Amantaka_Suite_Amantaka_luxury_Resort_%26_Hotel_Luang_Prabang_Laos.jpg/960px-Lobby_lounge_of_Amantaka_Suite_Amantaka_luxury_Resort_%26_Hotel_Luang_Prabang_Laos.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Reception_lounge_of_the_spa_at_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg/960px-Reception_lounge_of_the_spa_at_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Reception_lounge_at_Amantaka_luxury_Resort_%26_Hotel_at_blue_hour_in_Luang_Prabang_Laos.jpg/960px-Reception_lounge_at_Amantaka_luxury_Resort_%26_Hotel_at_blue_hour_in_Luang_Prabang_Laos.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Spa_Lobby_Lounge_in_The_Lalu_Hotel.jpg/960px-Spa_Lobby_Lounge_in_The_Lalu_Hotel.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/JW_Marriott_Hotel_New_Orleans_March_2012_Bedroom.jpg/960px-JW_Marriott_Hotel_New_Orleans_March_2012_Bedroom.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Singapore_%28SG%29%2C_JW_Marriott_Hotel_Singapore_South_Beach_--_2019_--_4432.jpg/960px-Singapore_%28SG%29%2C_JW_Marriott_Hotel_Singapore_South_Beach_--_2019_--_4432.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/JW_Marriot%2C_Pune.jpg/960px-JW_Marriot%2C_Pune.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Savoy_Boutique_reception_-_panoramio.jpg/960px-Savoy_Boutique_reception_-_panoramio.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Chandelier_and_red_reception_hall_in_Samode_Palace_heritage_hotel_-_panoramio.jpg/960px-Chandelier_and_red_reception_hall_in_Samode_Palace_heritage_hotel_-_panoramio.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Hotel_swimming_pool_-_Hyatt_Regency_M%C3%A9rida_2006.jpg/960px-Hotel_swimming_pool_-_Hyatt_Regency_M%C3%A9rida_2006.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Hyatt_Regency_Hotel_Jersey_City.jpg/960px-Hyatt_Regency_Hotel_Jersey_City.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/The_Westin_Hamburg.jpg/960px-The_Westin_Hamburg.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Westin_Indianapolis_July_2022.jpg/960px-Westin_Indianapolis_July_2022.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Holiday_Inn_Express_Nanchang_Bayi_Square_Hotel_%2820230929%29.jpg/960px-Holiday_Inn_Express_Nanchang_Bayi_Square_Hotel_%2820230929%29.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Hotel_Ibis_Quito%2C_Ecuador._%28exterior%29_photo._a3.jpg/960px-Hotel_Ibis_Quito%2C_Ecuador._%28exterior%29_photo._a3.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/OberoiGrandHotelKolkata_gobeirne.jpg/960px-OberoiGrandHotelKolkata_gobeirne.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/OberoiGrandHotelKolkataCourtyard_gobeirne.jpg/960px-OberoiGrandHotelKolkataCourtyard_gobeirne.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Oberoi_Maidens_Hotel%2C_Delhi.jpg/960px-Oberoi_Maidens_Hotel%2C_Delhi.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Ball_Room_-_Oberoi_Grand_-_Hotel_-_Kolkata_2014-05-23_4713.JPG/960px-Ball_Room_-_Oberoi_Grand_-_Hotel_-_Kolkata_2014-05-23_4713.JPG',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/The_Oberoi_Hotel_in_Mumbai_2015.JPG/960px-The_Oberoi_Hotel_in_Mumbai_2015.JPG',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/ITC_GRAND_CHOLA_HOTEL_in_Chennai_-_panoramio.jpg/960px-ITC_GRAND_CHOLA_HOTEL_in_Chennai_-_panoramio.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/ITC_GRAND_CHOLA_HOTEL_in_Chennai_-_panoramio_%281%29.jpg/960px-ITC_GRAND_CHOLA_HOTEL_in_Chennai_-_panoramio_%281%29.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Taj_Mahal_Palace_Hotel_in_Mumbai.jpg/960px-Taj_Mahal_Palace_Hotel_in_Mumbai.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Architectural_Details_Balconies_and_Windows_of_Taj_Tower_Hotel%2C_Mumbai.jpg/960px-Architectural_Details_Balconies_and_Windows_of_Taj_Tower_Hotel%2C_Mumbai.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Palm_Springs_pool_2015.jpg/960px-Palm_Springs_pool_2015.jpg',
+  'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Nishitetsu_Hotel_Croom_Hakata_2F_lobby_lounge_20190413-001.jpg/960px-Nishitetsu_Hotel_Croom_Hakata_2F_lobby_lounge_20190413-001.jpg',
+];
 
 const AIRPORT_GROUPS = [
   {
@@ -365,12 +422,14 @@ const AIRPORT_GROUPS = [
 
 function buildAirportHotels(partnerId) {
   const list = [];
+  let extraPhotoIdx = 0;
   for (const group of AIRPORT_GROUPS) {
     group.hotels.forEach((item, idx) => {
       const rank = idx + 1;
       const rating = Number((5.0 - idx * 0.1).toFixed(1));
       const basePrice = TIER_PRICE[item.tier] || 120;
-      const photoUrl = item.photo || FALLBACK_PHOTOS[item.tier] || FALLBACK_PHOTOS.Premium;
+      const photoUrl =
+        item.photo || UNIQUE_HOTEL_PHOTOS[extraPhotoIdx++ % UNIQUE_HOTEL_PHOTOS.length];
       const coords = item.coords || group.coords;
       const rawDistanceKm = haversineKm(
         group.coords.lat,
