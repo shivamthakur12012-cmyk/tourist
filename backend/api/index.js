@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const { createApp } = require('../src/app');
 const { connectDB } = require('../src/config/db');
 const Service = require('../src/models/Service');
+const Hotel = require('../src/models/Hotel');
 const { seedDatabase } = require('../src/seeds/seedData');
 
 const app = createApp();
@@ -15,8 +16,11 @@ async function ensureReady() {
   if (!dbReadyPromise) {
     dbReadyPromise = (async () => {
       await connectDB();
-      const count = await Service.countDocuments();
-      if (count === 0) {
+      const [serviceCount, airportHotelCount] = await Promise.all([
+        Service.countDocuments(),
+        Hotel.countDocuments({ airportCode: { $ne: '' } }),
+      ]);
+      if (serviceCount === 0 || airportHotelCount < 90) {
         await seedDatabase({ silent: true });
       }
     })().catch((err) => {

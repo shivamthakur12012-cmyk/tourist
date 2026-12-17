@@ -22,6 +22,11 @@ const hotelSchema = new mongoose.Schema(
       index: true,
     },
     city: { type: String, required: true, trim: true, index: true },
+    airportCode: { type: String, trim: true, uppercase: true, default: '', index: true },
+    airportName: { type: String, trim: true, default: '' },
+    airportRank: { type: Number, default: 99, min: 1 },
+    locationArea: { type: String, trim: true, default: '' },
+    tierLabel: { type: String, trim: true, default: '' },
     destinationId: { type: mongoose.Schema.Types.ObjectId, ref: 'Destination' },
     address: { type: String, required: true },
     coordinates: {

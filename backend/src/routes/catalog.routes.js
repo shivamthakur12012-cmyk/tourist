@@ -59,11 +59,15 @@ router.get(
 router.get(
   '/hotels',
   asyncHandler(async (req, res) => {
-    const { category, city, includeAll } = req.query;
+    const { category, city, airportCode, includeAll } = req.query;
     const filter = includeAll === 'true' ? {} : { isActive: true, partnerStatus: 'verified' };
     if (category) filter.category = category;
     if (city) filter.city = new RegExp(city, 'i');
-    const hotels = await Hotel.find(filter).sort({ category: 1, rating: -1 }).lean();
+    if (airportCode) filter.airportCode = String(airportCode).trim().toUpperCase();
+    const sortSpec = airportCode
+      ? { airportRank: 1, rating: -1 }
+      : { airportRank: 1, rating: -1, city: 1 };
+    const hotels = await Hotel.find(filter).sort(sortSpec).lean();
     if (includeAll !== 'true') {
       res.set('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=120');
     }

@@ -493,4 +493,17 @@ describe('IndiaCompanion Platform Integration Tests', () => {
     assert.equal(syncRes.status, 200);
     assert.equal(syncRes.body.sheetsSync.status, 'not_configured');
   });
+
+  it('serves all 9 airports with 10 rated hotels each sequenced #1 to #10 by rating', async () => {
+    const airports = ['DEL', 'BOM', 'MAA', 'BLR', 'HYD', 'COK', 'CCU', 'GOI', 'GOX'];
+    for (const code of airports) {
+      const res = await request(app).get(`/api/catalog/hotels?airportCode=${code}`);
+      assert.equal(res.status, 200);
+      assert.equal(res.body.hotels.length, 10, `${code} should have 10 ranked hotels`);
+      assert.equal(res.body.hotels[0].airportRank, 1);
+      assert.equal(res.body.hotels[9].airportRank, 10);
+      assert.ok(res.body.hotels[0].rating >= res.body.hotels[9].rating);
+      assert.ok(res.body.hotels[0].photos?.[0]?.startsWith('https://images.openai.com/'));
+    }
+  });
 });

@@ -10,6 +10,7 @@ const Destination = require('../models/Destination');
 const Airport = require('../models/Airport');
 const Partner = require('../models/Partner');
 const Hotel = require('../models/Hotel');
+const { buildAirportHotels } = require('./airportHotelsData');
 const Guide = require('../models/Guide');
 const Vehicle = require('../models/Vehicle');
 const Driver = require('../models/Driver');
@@ -436,36 +437,73 @@ async function seedDatabase({ silent = false } = {}) {
     await Destination.findOneAndUpdate({ slug: d.slug }, d, { upsert: true, new: true });
   }
 
+
   const airportsData = [
     {
       code: 'DEL',
-      name: 'Indira Gandhi International Airport (Terminal 3)',
+      name: 'Indira Gandhi International Airport (IGI)',
       city: 'Delhi',
       type: 'airport',
-      coordinates: { lat: 28.5562, lng: 77.1 },
+      coordinates: { lat: 28.5562, lng: 77.1000 },
     },
     {
-      code: 'NDLS',
-      name: 'New Delhi Railway Station',
-      city: 'Delhi',
-      type: 'railway_station',
-      coordinates: { lat: 28.6428, lng: 77.2191 },
-    },
-    {
-      code: 'JAI',
-      name: 'Jaipur International Airport',
-      city: 'Jaipur',
+      code: 'BOM',
+      name: 'Chhatrapati Shivaji Maharaj International Airport',
+      city: 'Mumbai',
       type: 'airport',
-      coordinates: { lat: 26.8242, lng: 75.8122 },
+      coordinates: { lat: 19.0896, lng: 72.8656 },
     },
     {
-      code: 'AGC',
-      name: 'Agra Cantt Railway Station',
-      city: 'Agra',
-      type: 'railway_station',
-      coordinates: { lat: 27.1578, lng: 77.9903 },
+      code: 'MAA',
+      name: 'Chennai International Airport',
+      city: 'Chennai',
+      type: 'airport',
+      coordinates: { lat: 12.9941, lng: 80.1709 },
+    },
+    {
+      code: 'BLR',
+      name: 'Kempegowda International Airport',
+      city: 'Bengaluru',
+      type: 'airport',
+      coordinates: { lat: 13.1986, lng: 77.7066 },
+    },
+    {
+      code: 'HYD',
+      name: 'Rajiv Gandhi International Airport',
+      city: 'Hyderabad',
+      type: 'airport',
+      coordinates: { lat: 17.2403, lng: 78.4294 },
+    },
+    {
+      code: 'COK',
+      name: 'Cochin International Airport',
+      city: 'Kochi',
+      type: 'airport',
+      coordinates: { lat: 10.1520, lng: 76.4019 },
+    },
+    {
+      code: 'CCU',
+      name: 'Netaji Subhas Chandra Bose International Airport',
+      city: 'Kolkata',
+      type: 'airport',
+      coordinates: { lat: 22.6547, lng: 88.4467 },
+    },
+    {
+      code: 'GOI',
+      name: 'Goa International Airport (Dabolim)',
+      city: 'Goa',
+      type: 'airport',
+      coordinates: { lat: 15.3808, lng: 73.8314 },
+    },
+    {
+      code: 'GOX',
+      name: 'Manohar International Airport (Mopa)',
+      city: 'Goa',
+      type: 'airport',
+      coordinates: { lat: 15.7443, lng: 73.8606 },
     },
   ];
+
   for (const ap of airportsData) {
     await Airport.findOneAndUpdate({ code: ap.code }, ap, { upsert: true, new: true });
   }
@@ -656,12 +694,19 @@ async function seedDatabase({ silent = false } = {}) {
       partnerStatus: 'verified',
       isVerifiedAvailability: true,
     },
+    ...buildAirportHotels(partner._id),
   ];
-  const hotelDocs = [];
-  for (const h of hotelsData) {
-    const doc = await Hotel.findOneAndUpdate({ name: h.name }, h, { upsert: true, new: true });
-    hotelDocs.push(doc);
-  }
+  await Hotel.bulkWrite(
+    hotelsData.map((h) => ({
+      updateOne: {
+        filter: { name: h.name },
+        update: { $set: h },
+        upsert: true,
+      },
+    }))
+  );
+  const sampleHotel = await Hotel.findOne({ name: hotelsData[0].name });
+  const hotelDocs = sampleHotel ? [sampleHotel] : [];
 
   // 6. Seed Guides
   const guide1 = await Guide.findOneAndUpdate(

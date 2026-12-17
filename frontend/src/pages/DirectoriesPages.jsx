@@ -133,8 +133,25 @@ export function GuidesDirectoryPage() {
   );
 }
 
+const AIRPORT_FILTERS = [
+  { code: '', label: 'All Airports' },
+  { code: 'DEL', label: 'DEL · Delhi IGI' },
+  { code: 'BOM', label: 'BOM · Mumbai' },
+  { code: 'MAA', label: 'MAA · Chennai' },
+  { code: 'BLR', label: 'BLR · Bengaluru' },
+  { code: 'HYD', label: 'HYD · Hyderabad' },
+  { code: 'COK', label: 'COK · Kochi' },
+  { code: 'CCU', label: 'CCU · Kolkata' },
+  { code: 'GOI', label: 'GOI · Goa Dabolim' },
+  { code: 'GOX', label: 'GOX · Goa Mopa' },
+];
+
+const FALLBACK_HOTEL_IMAGE =
+  'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80';
+
 export function HotelsDirectoryPage() {
   const [hotels, setHotels] = useState([]);
+  const [airportCode, setAirportCode] = useState('DEL');
   const [category, setCategory] = useState('');
   const [city, setCity] = useState('');
   const [loading, setLoading] = useState(true);
@@ -142,23 +159,31 @@ export function HotelsDirectoryPage() {
   useEffect(() => {
     setLoading(true);
     const params = new URLSearchParams();
+    if (airportCode) params.set('airportCode', airportCode);
     if (category) params.set('category', category);
     if (city) params.set('city', city);
     api
       .get(`/catalog/hotels?${params.toString()}`)
-      .then(({ data }) => setHotels(data.hotels || []))
+      .then(({ data }) => {
+        const list = (data.hotels || []).slice().sort((a, b) => {
+          const rankDiff = (a.airportRank || 99) - (b.airportRank || 99);
+          if (rankDiff !== 0) return rankDiff;
+          return (b.rating || 0) - (a.rating || 0);
+        });
+        setHotels(list);
+      })
       .finally(() => setLoading(false));
-  }, [category, city]);
+  }, [airportCode, category, city]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
         <div>
           <span className="text-xs font-bold uppercase tracking-widest text-[#C59B43]">
-            Verified Partner Properties
+            Verified Partner Properties • Ranked By Airport Rating
           </span>
           <h1 className="font-serif text-3xl font-bold text-[#0B1D3A] mt-1">
-            Curated Hotels &amp; Heritage Stays
+            Curated Hotels &amp; Airport Stays
           </h1>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -168,30 +193,65 @@ export function HotelsDirectoryPage() {
             className="rounded-xl border border-[#E2D6C3] px-3 py-2 text-sm bg-white"
           >
             <option value="">All Categories</option>
-            <option value="budget">Budget</option>
-            <option value="economy">Economy</option>
-            <option value="premium">Premium</option>
             <option value="luxury">Luxury</option>
+            <option value="premium">Premium / Upper Mid-range</option>
+            <option value="economy">Mid-range / Moderate</option>
+            <option value="budget">Budget</option>
             <option value="five_star">Five-Star</option>
           </select>
           <select
             value={city}
-            onChange={(e) => setCity(e.target.value)}
+            onChange={(e) => {
+              setCity(e.target.value);
+              if (e.target.value) setAirportCode('');
+            }}
             className="rounded-xl border border-[#E2D6C3] px-3 py-2 text-sm bg-white"
           >
             <option value="">All Cities</option>
-            <option value="Delhi">Delhi</option>
-            <option value="Agra">Agra</option>
-            <option value="Jaipur">Jaipur</option>
+            {['Delhi', 'Mumbai', 'Chennai', 'Bengaluru', 'Hyderabad', 'Kochi', 'Kolkata', 'Goa', 'Agra', 'Jaipur'].map(
+              (c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              )
+            )}
           </select>
         </div>
       </div>
 
+      {/* Airport Filter Pills */}
+      <div className="mb-6 flex flex-wrap gap-2">
+        {AIRPORT_FILTERS.map((ap) => {
+          const active = airportCode === ap.code;
+          return (
+            <button
+              key={ap.code || 'all'}
+              type="button"
+              onClick={() => {
+                setAirportCode(ap.code);
+                setCity('');
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+                active
+                  ? 'bg-[#0B1D3A] text-white border-[#0B1D3A] shadow-sm'
+                  : 'bg-white text-[#0B1D3A] border-[#E2D6C3] hover:border-[#C59B43]'
+              }`}
+            >
+              {ap.label}
+            </button>
+          );
+        })}
+      </div>
+
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {[1, 2].map((i) => (
+          {[1, 2, 3, 4].map((i) => (
             <div key={i} className="h-72 rounded-2xl bg-[#EFE8DC] animate-pulse" />
           ))}
+        </div>
+      ) : hotels.length === 0 ? (
+        <div className="bg-white rounded-2xl border border-[#E2D6C3] p-8 text-center text-sm text-slate-600">
+          No verified hotels matched your filters. Try clearing category or selecting another airport.
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -200,24 +260,36 @@ export function HotelsDirectoryPage() {
               key={h._id}
               className="bg-white rounded-2xl border border-[#E2D6C3] overflow-hidden shadow-sm flex flex-col sm:flex-row"
             >
-              <img
-                src={h.photos?.[0]}
-                alt={h.name}
-                loading="lazy"
-                decoding="async"
-                className="sm:w-52 h-48 sm:h-auto object-cover"
-              />
+              <div className="relative sm:w-52 h-48 sm:h-auto shrink-0 bg-[#EFE8DC]">
+                <img
+                  src={h.photos?.[0] || FALLBACK_HOTEL_IMAGE}
+                  alt={h.name}
+                  loading="lazy"
+                  decoding="async"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = FALLBACK_HOTEL_IMAGE;
+                  }}
+                  className="w-full h-full object-cover"
+                />
+                {h.airportRank <= 10 && (
+                  <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#0B1D3A]/90 text-[#C59B43] text-[11px] font-bold shadow">
+                    #{h.airportRank} {h.airportCode}
+                  </span>
+                )}
+              </div>
               <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-[#EFE8DC] text-[#0B1D3A]">
-                      {h.category.replace('_', ' ')}
+                      {h.tierLabel || h.category.replace('_', ' ')}
                     </span>
-                    <span className="text-xs font-bold text-[#C59B43]">★ {h.rating}</span>
+                    <span className="text-xs font-bold text-[#C59B43]">★ {Number(h.rating).toFixed(1)}</span>
                   </div>
                   <h2 className="font-serif text-lg font-bold text-[#0B1D3A] mt-2">{h.name}</h2>
                   <p className="text-xs text-slate-600 flex items-center gap-1 mt-1">
-                    <Building2 className="w-3.5 h-3.5 text-[#C59B43]" /> {h.address}
+                    <Building2 className="w-3.5 h-3.5 text-[#C59B43] shrink-0" />
+                    {h.locationArea ? `${h.locationArea} • ${h.airportName || h.city}` : h.address}
                   </p>
                   <div className="mt-3 space-y-1">
                     {(h.roomTypes || []).map((rt) => (
